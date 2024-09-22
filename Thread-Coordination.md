@@ -145,6 +145,7 @@ the worker notifies all waiting threads if the executor is terminated.
 ## Managing tasks in the `SingleThreadExecutor`
 
 As another example of awaiting and signaling conditions we implement a `SingleThreadExecutor`
+(our own version of `Executors.newSingleThreadExecutor()`)
 that manages a task queue and uses a single worker thread to execute submitted tasks.
 
 ```java
