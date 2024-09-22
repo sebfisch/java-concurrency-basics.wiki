@@ -74,6 +74,10 @@ aquiring the intrinsic lock of the executor only while manipulating the list of 
 Every Java object provides `wait` and `notify` methods that must be called while holding the corresponding intrinsic lock.
 Threads calling `wait` will block and can be unblocked by calling `notify` (to signal one arbitrary waiting thread)
 or `notifyAll` (to signal all waiting threads) from a different thread.
+When calling `wait` the calling thread automatically releases the associated intrinsic lock
+so other threads can aquire it to call `notify` or `notifyAll`.
+A call to `wait` will only return after the thread calling a corresponding `notify` method releases the intrinsic lock
+and the thread calling `wait` aquired it again.
 
 The implementation of `awaitTermination` blocks until `isTerminated` returns `true`.
 ```java
@@ -83,10 +87,29 @@ The implementation of `awaitTermination` blocks until `isTerminated` returns `tr
         }
     }
 ```
-This method is synchronized because calling threads must hold the intrinsic lock while calling `wait`.
+This method is synchronized because threads must hold the intrinsic lock while calling `wait`.
 In order to check if the condition we wait for is satisfied after being signaled,
 we check it in a loop that may call `wait` repeatedly.
 This practice is customary because of so called spurious wake-ups which might wake up a thread for any reason.
 A call to `wait` throws an interrupted exception if the calling thread is interrupted while waiting.
 We handle interrupts again by not catching the `InterruptedException` 
 so we declare it in the signature of `awaitTermination`.
+
+To wake up threads waiting for termination, the last active thread can notify them before terminating.
+We update `runTask` accordingly as follows.
+```java
+    private void runTask(Runnable task) {
+        try {
+            task.run();
+        } finally {
+            synchronized (this) {
+                activeWorkers.remove(Thread.currentThread());
+                if (isTerminated()) {
+                    notifyAll();
+                }
+            }
+        }
+    }
+```
+After removing itself from the list of active workers,
+the worker notifies all waiting threads if the executor is terminated.
