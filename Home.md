@@ -10,13 +10,14 @@ Other programs do require an explicit notion of doing multiple things at the sam
 
 Concurrent programs can be executed using parallelism if the executing computer has multiple cores. They can also be executed sequentially where a scheduler switches between different threads usually in quick succession. The order in which statements in different threads are executed is generally unspecified. Executing a concurrent program can have non-deterministic effects, meaning that different runs may behave differently, regardless of whether they are executed using parallelism or not.
 
-This tutorial introduces Java's API for programming concurrently. We will re-implement parts of the standard library and discuss core concepts on the way.
+This tutorial introduces Java's API for programming concurrently. 
+We will re-implement parts of the standard library and discuss core concepts on the way.
 
 - [Threads, Runnables, and Executors](https://github.com/sebfisch/java-concurrency-basics/wiki/Threads,-Runnables,-and-Executors)
-- Thread Synchronization
-- Thread Coordination
+- [Thread Coordination](https://github.com/sebfisch/java-concurrency-basics/wiki/Thread-Coordination)
+- Managing Tasks with Futures
 - Explicit Locks and Conditions
-- Completable Futures
+- Concurrent Collections
 - Parallel Streams
 
 The underlying source code is available online, and this tutorial includes tasks to extend it. If you want to follow along, you can use your own Java development environment supporting Java 21 or start a code space in you own fork of this repository. 
