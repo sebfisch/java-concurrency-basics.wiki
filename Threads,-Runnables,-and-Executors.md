@@ -75,8 +75,7 @@ We can rewrite the earlier program to use our `Executor` instead of using thread
 ```java
     Executor executor = new NewThreadPerTaskExecutor();
     executor.execute(() -> System.out.println("Hello"));
-    IntStream
-            .range(0, 10)
+    IntStream.range(0, 10)
             .forEach(n -> executor.execute(() -> System.out.println(n)));
 ```
 In this version we have no way of explicitly waiting for the started threads to finish because the threads are hidden in the `Executor` implementation.
