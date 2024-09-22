@@ -69,6 +69,32 @@ Crucially, the method is *not* synchronized to not block the intrinsic lock duri
 Instead, the implementation uses a synchronized block, 
 aquiring the intrinsic lock of the executor only while manipulating the list of active workers.
 
+# Interruptions
+
+Interruptions are handled cooperatively in Java.
+Threads have an `interrupt` method that can be called to signal that a thread should terminate as soon as possible.
+This method sets the interrupt status of the thread that can be checked using the `interrupted` method.
+The `interrupted` method returns `true` if the interrupt status is set and clears it.
+Subsequent calls will return `false` unless the thread is interrupted again in the meantime.
+
+Threads are advised to check their interrupt status periodically and abort execution as soon as it is found to be set.
+Blocking methods usually throw an `InterruptedException` when the interrupt status of the blocking thread is set.
+Like `interrupted`, catching an `InterruptedException` also clears the interrupt status.
+When catching an `InterruptedException` to react to an interruption,
+it is good practice to interrupt the current thread again to propagate the interrupted status.
+
+We can add a method `shutdownNow` to our `NewThreadPerTaskExecutor` that shuts down the executor and interrupts all active worker threads.
+```java
+    public synchronized void shutdownNow() {
+        shutdown();
+        for (Thread worker : activeWorkers) {
+            worker.interrupt();
+        }
+    }
+```
+Active tasks need to check the interrupt status of their current thread and terminate execution.
+If they do, the executor will terminate more quickly that after just calling `shutdown`.
+
 # Awaiting and signalling conditions
 
 Every Java object provides `wait` and `notify` methods that must be called while holding the corresponding intrinsic lock.
@@ -78,6 +104,8 @@ When calling `wait` the calling thread automatically releases the associated int
 so other threads can aquire it to call `notify` or `notifyAll`.
 A call to `wait` will only return after the thread calling a corresponding `notify` method releases the intrinsic lock
 and the thread calling `wait` aquired it again.
+
+## Managing termination in the `NewThreadPerTaskExecutor`
 
 The implementation of `awaitTermination` blocks until `isTerminated` returns `true`.
 ```java
@@ -114,6 +142,65 @@ We update `runTask` accordingly as follows.
 After removing itself from the list of active workers,
 the worker notifies all waiting threads if the executor is terminated.
 
-# Interruptions
+## Managing tasks in the `SingleThreadExecutor`
 
-# Testing properties of our `Executor`
+As another example of awaiting and signaling conditions we implement a `SingleThreadExecutor`
+that manages a task queue and uses a single worker thread to execute submitted tasks.
+
+```java
+public class SingleThreadExecutor implements Executor {
+    private final Thread worker;
+    private final LinkedList<Runnable> taskQueue = new LinkedList<>();
+
+    public SingleThreadExecutor() {
+        worker = new Thread(this::runQueuedTasks);
+        worker.start();
+    }
+
+    @Override
+    public synchronized void execute(Runnable task) {
+        taskQueue.addLast(task);
+        notifyAll();
+    }
+
+    private void runQueuedTasks() {
+        while (true) {
+            try {
+                getQueuedTask().run();
+            } catch (Exception exception) {
+                System.err.println(exception.getMessage());
+            }
+        }
+    }
+
+    private synchronized Runnable getQueuedTask() throws InterruptedException {
+        while (taskQueue.isEmpty()) {
+            wait();
+        }
+        return taskQueue.removeFirst();
+    }
+}
+```
+The method `execute` adds a task to the task queue and signals waiting threads.
+If other threads could potentially call `wait`, 
+it is common practice to use `notifyAll` instead of `notify` even if only one thread is expected to be waiting.
+
+The method `runQueuedTask` runs the next task from the queue.
+It catches any exception thrown while getting or running the task to ensure that the worker thread is not terminated.
+
+The method `getQueuedTask` removes and returns the first task from the queue as soon as it is available.
+It might throw an `InterruptedException` when the task queue is empty
+if the interrupted status of the worker thread is set, for example in an executed task.
+
+## Task 1: Managing Termination in the `SingleThreadExecutor`
+
+Implement the unsupported operations in `SingleThreadExecutor` 
+and enable corresponding tests in `OwnSingleThreadExecutorTest` to test your implementation.
+
+1. `shutdown` should prevent the executor from accepting any more tasks and allow submitted tasks to be executed before terminating the worker thread.
+2. `isShutdown` should indicate if the executor has been shut down.
+3. `isTerminated` should indicate if the executor has been shut down and all submitted tasks have been executed.
+4. `awaitTermination` should block until the executor is terminated.
+5. `shutdownNow` should shut down the executor, clear the task queue and return any remaining tasks. It should interrupt the worker thread to terminate it.
+
+Make sure that the worker thread does not terminate unless the executor has been shut down and the task queue is empty.
