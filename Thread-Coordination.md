@@ -113,3 +113,7 @@ We update `runTask` accordingly as follows.
 ```
 After removing itself from the list of active workers,
 the worker notifies all waiting threads if the executor is terminated.
+
+# Interruptions
+
+# Testing properties of our `Executor`
