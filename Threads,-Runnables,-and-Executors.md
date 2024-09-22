@@ -58,7 +58,8 @@ It defines a single method `execute` with the following signature.
 public void execute(Runnable task);
 ```
 Although Executors are not required to execute passed `Runnable` instances on a different thread, they often do.
-The standard library defines a factory method `Executors.newThreadPerTaskExecutor()` returning an `Executor` that starts a new `Thread` for each submitted task.
+The standard library defines a factory method `Executors.newThreadPerTaskExecutor()` returning an `Executor` 
+that starts a new `Thread` for each submitted task.
 We can define our own version of such an `Executor` as follows.
 ```java
 public class NewThreadPerTaskExecutor implements Executor {
@@ -76,6 +77,9 @@ We can rewrite the earlier program to use our `Executor` instead of using thread
             .forEach(n -> executor.execute(() -> System.out.println(n)));
 ```
 In this version we have no way of waiting for the started threads to finish because the threads are hidden in the `Executor` implementation.
+The JVM will wait for platform threads started from the main method (like those used in our examples) before shutdown
+unless we mark them as *daemon* explicitly.
+
 The standard library defines an interface
 [`ExecutorService`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html)
 that extends `Executor` and provides additional methods for thread management.
