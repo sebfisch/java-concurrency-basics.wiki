@@ -196,7 +196,7 @@ if the interrupted status of the worker thread is set, for example in an execute
 ## Task 1: Managing Termination in the `SingleThreadExecutor`
 
 Implement the unsupported operations in `SingleThreadExecutor` 
-and enable corresponding tests in `OwnSingleThreadExecutorTest` to test your implementation.
+and enable `@Disabled` tests in `OwnSingleThreadExecutorTest` to test your implementation.
 
 1. `shutdown` should prevent the executor from accepting any more tasks and allow submitted tasks to be executed before terminating the worker thread.
 2. `isShutdown` should indicate if the executor has been shut down.
