@@ -33,8 +33,10 @@ We will discuss thread interruption in detail later.
 A program can start as many threads as the system it runs on allows.
 The following program starts ten threads and waits for their execution.
 ```java
-    List<Thread> threads = IntStream.range(0, 10)
-            .mapToObj(n -> new Thread(() -> System.out.println(n))).toList();
+    List<Thread> threads = IntStream
+            .range(0, 10)
+            .mapToObj(n -> new Thread(() -> System.out.println(n)))
+            .toList();
 
     for (Thread thread : threads) {
         thread.start();
@@ -73,7 +75,8 @@ We can rewrite the earlier program to use our `Executor` instead of using thread
 ```java
     Executor executor = new NewThreadPerTaskExecutor();
     executor.execute(() -> System.out.println("Hello"));
-    IntStream.range(0, 10)
+    IntStream
+            .range(0, 10)
             .forEach(n -> executor.execute(() -> System.out.println(n)));
 ```
 In this version we have no way of waiting for the started threads to finish because the threads are hidden in the `Executor` implementation.
