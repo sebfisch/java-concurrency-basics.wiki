@@ -79,7 +79,7 @@ We can rewrite the earlier program to use our `Executor` instead of using thread
             .range(0, 10)
             .forEach(n -> executor.execute(() -> System.out.println(n)));
 ```
-In this version we have no way of waiting for the started threads to finish because the threads are hidden in the `Executor` implementation.
+In this version we have no way of explicitly waiting for the started threads to finish because the threads are hidden in the `Executor` implementation.
 The JVM will wait for platform threads started from the main method (like those used in our examples) before shutdown
 unless we mark them as *daemon* explicitly.
 
