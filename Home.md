@@ -15,7 +15,7 @@ We will re-implement parts of the standard library and discuss core concepts on 
 
 - [Threads, Runnables, and Executors](https://github.com/sebfisch/java-concurrency-basics/wiki/Threads,-Runnables,-and-Executors)
 - [Thread Coordination](https://github.com/sebfisch/java-concurrency-basics/wiki/Thread-Coordination)
-- Managing Tasks with Futures
+- [Managing Tasks with Futures](https://github.com/sebfisch/java-concurrency-basics/wiki/Managing-Tasks-with-Futures)
 - Explicit Locks and Conditions
 - Concurrent Collections
 - Parallel Streams
