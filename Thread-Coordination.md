@@ -65,6 +65,8 @@ Using these methods we can rewrite the example above using the `NewThreadPerTask
     executor.awaitTermination();
     System.out.println("%s, %s!".formatted(words.get(0), words.get(1)));
 ```
+This program print `Hello, World!` or `World, Hello!` depending on which `Runnable` is executed first.
+
 We implement `shutdown` using a corresponding flag and store active workers in a list.
 ```java
 public class NewThreadPerTaskExecutor implements Executor {
