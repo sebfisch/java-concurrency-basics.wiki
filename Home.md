@@ -18,6 +18,6 @@ We will re-implement parts of the standard library and discuss core concepts on 
 - [Managing Tasks with Futures](https://github.com/sebfisch/java-concurrency-basics/wiki/Managing-Tasks-with-Futures)
 - [Explicit Locks and Conditions](https://github.com/sebfisch/java-concurrency-basics/wiki/Explicit-Locks-and-Conditions)
 - [Concurrent Collections](https://github.com/sebfisch/java-concurrency-basics/wiki/Concurrent-Collections)
-- Parallel Streams
+- [Parallel Streams](https://github.com/sebfisch/java-concurrency-basics/wiki/Parallel-Streams)
 
 The underlying source code is available online, and this tutorial includes tasks to extend it. If you want to follow along, you can use your own Java development environment supporting Java 21 or start a code space in you own fork of this repository. 
