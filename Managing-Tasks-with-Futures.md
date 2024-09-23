@@ -19,42 +19,62 @@ The type `Future<T>` represents a concurrent computation that returns a result o
 
 ## Using Futures
 
-The following example uses `Callable` instances that return a result immediately.
+The following program uses `Callable` instances that return a result immediately.
 Long running tasks can be coordinated in just the same way.
 ```java
-public static void main(String[] args) throws InterruptedException, ExecutionException {
     ExecutorService executor = Executors.newThreadPerTaskExecutor(Thread::new);
-
-    Future<String> one = executor.submit(() -> "Hello, World!");
-    Future<Boolean> two = executor.submit(() -> true);
-    if (two.get()) {
-        System.out.println(one.get());
-    }
-}
+    Future<String> hello = executor.submit(() -> "Hello");
+    Future<String> world = executor.submit(() -> "World");
+    System.out.println("%s, %s!".formatted(hello.get(), world.get()));
 ```
 This program prints `Hello, World!`.
 The method `get` waits until the represented computation completes and returns the computed result if successful.
 If the calling thread is interrupted `get` throws an `InterruptedException`.
 If the computation throws an exception `get` throws an `ExecutionException`.
-In the example above, the main thread waits for the result of the second computation
-before waiting for the first computation if the result of the second is `true`.
+In the example above, the main thread waits for the result of both computations
+before printing their results.
 
-The next example shows how to cancel a task representing a long running computation.
+We can rewrite the race between two threads using futures as follows. 
 ```java
-    Future<Void> three = executor.submit(() -> {
-        TimeUnit.DAYS.sleep(1);
-        return null;
-    });
-    three.cancel(true); // may interrupt
-    try {
-        three.get();
-    } catch (CancellationException e) {
-        System.out.println("cancelled");
+    ExecutorService executor = Executors.newThreadPerTaskExecutor(Thread::new);
+    List<Future<String>> futures = new ArrayList<>();
+    futures.add(executor.submit(() -> {
+        TimeUnit.SECONDS.sleep(2);
+        futures.get(1).cancel(true);
+        return "Hello";
+    }));
+    futures.add(executor.submit(() -> {
+        TimeUnit.SECONDS.sleep(1);
+        futures.get(0).cancel(true);
+        return "World";
+    }));
+    for (Future<String> future : futures) {
+        try {
+            System.out.println(future.get());
+        } catch (CancellationException e) {
+            // no output if interrupted
+        }
     }
+
 ```
-This program prints `cancelled`.
-The type `Void` cannot be instantiated and is used for `Callable`s and `Future`s without a meaningful result.
+This program prints `World` because the second task wakes up quicker than the first one.
+We do not need to catch the `InterruptedException` thrown by `sleep` in the passed `Callable` instances.
+Immediately before returning, both computations try to interrupt the other by calling `cancel`.
+
 Calling `cancel` on a future where the corresponding computation has not been started yet will prevent the computation from being started.
 When passing `true` the computation may be interrupted if it is already running.
 The method `get` will throw a `CancellationException` when the future has been cancelled.
-Futures provide additional methods to query their status without waiting for their termination or throwing exceptions. 
+Futures provide additional methods to query their status without waiting for their termination or throwing exceptions.
+
+## Creating Futures
+
+We can implement a `submit` method in our own executors as follows.
+```java
+    public <T> Future<T> submit(Callable<T> callable) {
+        FutureTask<T> future = new FutureTask<>(callable);
+        execute(future);
+        return future;
+    }
+```
+The predefined class `FutureTask` implements both `Runnable` and `Future` and can be used to create a future for executing a `Callable` instance.
+The implementation of `submit` simply calls `execute` with the created `FutureTask` instance and then returns it.
