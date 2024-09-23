@@ -8,7 +8,37 @@ or interrupt each other to stop execution prematurely.
 # Intrinsic locking
 
 In Java every object has an intrinsic lock that can be used to synchronize concurrent access to it.
-As an example for a shared resource we will extend our `NewThreadPerTaskExecutor` from the previous section with a collection of active worker threads.
+
+## `synchronized` keyword
+
+We can use the `synchronized` keyword to mark blocks that require holding the intrinsic lock during execution.
+Here is an example program demonstrating synchronized access to a shared list of words.
+```java
+    List<String> words = new ArrayList<>();
+    Thread hello = new Thread(() -> {
+        synchronized (words) {
+            words.add("Hello");
+        }
+    });
+    Thread world = new Thread(() -> {
+        synchronized (words) {
+            words.add("World");
+        }
+    });
+    hello.start();
+    world.start();
+    hello.join();
+    world.join();
+    System.out.println("%s, %s!".formatted(words.get(0), words.get(1)));
+```
+The program starts two threads that each add a word to the shared list `words`.
+The `Runnable` instances executed by the threads use a synchronized block
+to aquire the intrinsic lock of the `words` list before accessing the list.
+
+## Managing active Threads in the `NewThreadPerTaskExecutor`
+
+As another example for a shared resource,
+we extend our `NewThreadPerTaskExecutor` from the previous section with a collection of active worker threads.
 This collection will be accessed from threads interacting with the executor and from all threads started by the executor.
 We will use this collection to wait for the termination of active worker threads after the executor has been shut down.
 
@@ -16,6 +46,24 @@ To implement this extension we will add methods with the following signatures to
 ```java
 public void shutdown();
 public void awaitTermination() throws InterruptedException;
+```
+Using these methods we can rewrite the example above using the `NewThreadPerTaskExecutor` as follows.
+```java
+    NewThreadPerTaskExecutor executor = new NewThreadPerTaskExecutor();
+    List<String> words = new ArrayList<>();
+    executor.execute(() -> {
+        synchronized (words) {
+            words.add("Hello");
+        }
+    });
+    executor.execute(() -> {
+        synchronized (words) {
+            words.add("World");
+        }
+    });
+    executor.shutdown();
+    executor.awaitTermination();
+    System.out.println("%s, %s!".formatted(words.get(0), words.get(1)));
 ```
 We implement `shutdown` using a corresponding flag and store active workers in a list.
 ```java
@@ -44,7 +92,7 @@ public class NewThreadPerTaskExecutor implements Executor {
     // more methods to follow
 }
 ```
-All shown method implementations are defined using the `synchronized` keyword.
+All shown method implementations are defined using the `synchronized` keyword which is shorthand for wrapping their body in `synchronized (this) { ... }`.
 Threads calling a `synchronized` method need to aquire the intrinsic lock of the associated object before being able to execute the method body.
 They release this lock when completing execution of the method body.
 As a consequence, any synchronized method can be executed only by one thread at a time.
@@ -77,10 +125,60 @@ This method sets the interrupt status of the thread that can be checked using th
 The `interrupted` method returns `true` if the interrupt status is set and clears it.
 Subsequent calls will return `false` unless the thread is interrupted again in the meantime.
 
+## Racing Threads with Interruptions
+
 Threads are advised to check their interrupt status periodically and abort execution as soon as it is found to be set.
 Blocking methods usually throw an `InterruptedException` when the interrupt status of the blocking thread is set.
 When catching an `InterruptedException` to react to an interruption,
 it is good practice to interrupt the current thread again to restore the interrupted status which is usually cleared before throwing an `InterruptedException`.
+
+The following program demonstrates how to interrupt one thread when another one terminates.
+```java
+    List<Thread> threads = new ArrayList<>();
+    List<String> words = new ArrayList<>();
+    threads.add(new Thread(() -> {
+        try {
+            TimeUnit.SECONDS.sleep(1);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return;
+        }
+        synchronized (words) {
+            words.add("Hello");
+        }
+        synchronized (threads) {
+            threads.get(1).interrupt();
+        }
+    }));
+    threads.add(new Thread(() -> {
+        try {
+            TimeUnit.SECONDS.sleep(2);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return;
+        }
+        synchronized (words) {
+            words.add("World");
+        }
+        synchronized (threads) {
+            threads.get(0).interrupt();
+        }
+    }));
+    for (Thread thread : threads) {
+        thread.start();
+    }
+    for (Thread thread : threads) {
+        thread.join();
+    }
+    System.out.println(words.stream().collect(Collectors.joining(" ")));
+```
+Both threads sleep for a different number of seconds so one of them will be interrupted by the other first.
+They handle interruptions by catching the `InterruptedException` thrown by `sleep`,
+restoring the interrupt status and returning immediately without modifying shared resources.
+When not interrupted, the threads add a word to the shared list of words and interrupt the other thread.
+This program will print `Hello` because the second thread is interrupted by the first before it can add `"World"` to the shared list of words.
+
+## Immediate Shutdown in the `NewThreadPerTaskExecutor`
 
 We can add a method `shutdownNow` to our `NewThreadPerTaskExecutor` that shuts down the executor and interrupts all active worker threads.
 ```java
@@ -92,7 +190,32 @@ We can add a method `shutdownNow` to our `NewThreadPerTaskExecutor` that shuts d
     }
 ```
 Active tasks need to check the interrupt status of their current thread and terminate execution.
-If they do, the executor will terminate more quickly that after just calling `shutdown`.
+If they do, the executor will terminate more quickly than after just calling `shutdown`.
+
+We can test that our executor interrupts submitted task on immediate shutdown as follows.
+```java
+    @Test
+    public void testThatImmediateShutdownInterruptsExecution() throws InterruptedException {
+        final int taskCount = 10;
+        final Set<Integer> taskNumbers = new HashSet<>();
+        final NewThreadPerTaskExecutor executor = new NewThreadPerTaskExecutor();
+        IntStream.range(0, taskCount)
+                .forEach(n -> executor.execute(() -> {
+                    try {
+                        TimeUnit.SECONDS.sleep(1);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        return;
+                    }
+                    synchronized (taskNumbers) {
+                        taskNumbers.add(n);
+                    }
+                }));
+        executor.shutdownNow();
+        executor.awaitTermination();
+        assertTrue(taskNumbers.isEmpty());
+    }
+```
 
 # Awaiting and signalling conditions
 
@@ -106,6 +229,7 @@ and the thread calling `wait` aquired it again.
 
 ## Managing termination in the `NewThreadPerTaskExecutor`
 
+We finally turn to the implementation of the last missing method of our `NewThreadPerTaskExecutor`.
 The implementation of `awaitTermination` blocks until `isTerminated` returns `true`.
 ```java
     public synchronized void awaitTermination() throws InterruptedException {
