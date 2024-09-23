@@ -11,5 +11,17 @@ For example, `LinkedBlockingQueue` provides an operation `take` that blocks if t
 
 ## Task 2: Implement `AlternativeSingleThreadExecutorService` using `BlockingQueue`
 
-Implement a new single thread executor without using implicit or explicit locks directly - instead using a predefined blocking queue.
+Implement unsupported operations in `AlternativeSingleThreadExecutorService` without using implicit or explicit locks directly - 
+instead using a predefined blocking queue.
+Enable `@Disabled` tests in `AlternativeSingleThreadExecutorTest` to test your implementation.
+
+1. `shutdown` should prevent the executor from accepting any more tasks and allow submitted tasks to be executed before terminating the worker thread.
+3. `isTerminated` should indicate if the executor has been shut down and all submitted tasks have been executed.
+4. `awaitTermination` should block until the executor is terminated.
+5. `shutdownNow` should shut down the executor, clear the task queue and return any remaining tasks. It should interrupt the worker thread to terminate it.
+
+Make sure that the worker thread does not terminate unless the executor has been shut down and the task queue is empty.
+Without access to a lock, the implementation needs to await termination in a different way.
+If the worker thread terminates correctly, `join` can be used to wait for it to terminate.
+Think about how you can signal the worker on shutdown without access to `notify` or `signal` related to a lock.
 
