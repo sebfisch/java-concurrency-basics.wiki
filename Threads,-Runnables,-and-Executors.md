@@ -17,12 +17,12 @@ Another option is to pass a `Runnable` to the `Thread` constructor, for example 
 The following program creates a thread, starts it and then waits for it to finish execution.
 ```java
 public static void main(String[] args) throws InterruptedException {
-    Thread hello = new Thread(() -> System.out.println("Hello"));
-    hello.start();
-    hello.join();
+    Thread helloWorld = new Thread(() -> System.out.println("Hello, World!"));
+    helloWorld.start();
+    helloWorld.join();
 }
 ```
-When we run this program it will print `Hello` and then exit.
+When we run this program it will print `Hello, World!` and then exit.
 In order to kick off execution we need to call the thread's `start` method.
 After calling `start` the created thread will run independently from the main program.
 We can call `join` to block the main program until the thread finishes.
