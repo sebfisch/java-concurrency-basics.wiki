@@ -34,6 +34,8 @@ Here is an example program demonstrating synchronized access to a shared list of
 The program starts two threads that each add a word to the shared list `words`.
 The `Runnable` instances executed by the threads use a synchronized block
 to aquire the intrinsic lock of the `words` list before accessing the list.
+Thise program prints `Hello, World!` or `World, Hello!` depending on which `Thread` is executed first.
+
 
 ## Managing active Threads in the `NewThreadPerTaskExecutor`
 
@@ -65,7 +67,7 @@ Using these methods we can rewrite the example above using the `NewThreadPerTask
     executor.awaitTermination();
     System.out.println("%s, %s!".formatted(words.get(0), words.get(1)));
 ```
-This program print `Hello, World!` or `World, Hello!` depending on which `Runnable` is executed first.
+This program also prints `Hello, World!` or `World, Hello!` depending on which `Runnable` is executed first.
 
 We implement `shutdown` using a corresponding flag and store active workers in a list.
 ```java
