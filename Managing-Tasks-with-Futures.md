@@ -17,6 +17,8 @@ A task defined using `Callable<T>` can
 
 The type `Future<T>` represents a concurrent computation that returns a result of type `T` when completed successfully.
 
+# Simple Futures
+
 ## Using Futures
 
 The following program uses `Callable` instances that return a result immediately.
