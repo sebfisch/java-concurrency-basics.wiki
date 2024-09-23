@@ -8,6 +8,7 @@ or interrupt each other to stop execution prematurely.
 # Intrinsic locking
 
 In Java every object has an intrinsic lock that can be used to synchronize concurrent access to it.
+The intrinsic lock of an object can only be held by a single thread at a time.
 
 ## The `synchronized` keyword
 
