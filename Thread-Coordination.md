@@ -143,7 +143,7 @@ The following program demonstrates how to interrupt one thread when another one 
     List<String> words = new ArrayList<>();
     threads.add(new Thread(() -> {
         try {
-            TimeUnit.SECONDS.sleep(1);
+            TimeUnit.SECONDS.sleep(2);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return;
@@ -157,7 +157,7 @@ The following program demonstrates how to interrupt one thread when another one 
     }));
     threads.add(new Thread(() -> {
         try {
-            TimeUnit.SECONDS.sleep(2);
+            TimeUnit.SECONDS.sleep(1);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return;
@@ -181,7 +181,7 @@ Both threads sleep for a different number of seconds so one of them will be inte
 They handle interruptions by catching the `InterruptedException` thrown by `sleep`,
 restoring the interrupt status and returning immediately without modifying shared resources.
 When not interrupted, the threads add a word to the shared list of words and interrupt the other thread.
-This program will print `Hello` because the second thread is interrupted by the first before it can add `"World"` to the shared list of words.
+This program will print `World` because the first thread is interrupted by the second before it can add `"Hello"` to the shared list of words.
 
 ## Immediate Shutdown in the `NewThreadPerTaskExecutor`
 
