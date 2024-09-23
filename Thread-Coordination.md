@@ -9,7 +9,7 @@ or interrupt each other to stop execution prematurely.
 
 In Java every object has an intrinsic lock that can be used to synchronize concurrent access to it.
 
-## `synchronized` keyword
+## The `synchronized` keyword
 
 We can use the `synchronized` keyword to mark blocks that require holding the intrinsic lock during execution.
 Here is an example program demonstrating synchronized access to a shared list of words.
