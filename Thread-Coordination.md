@@ -79,9 +79,8 @@ Subsequent calls will return `false` unless the thread is interrupted again in t
 
 Threads are advised to check their interrupt status periodically and abort execution as soon as it is found to be set.
 Blocking methods usually throw an `InterruptedException` when the interrupt status of the blocking thread is set.
-Like `interrupted`, catching an `InterruptedException` also clears the interrupt status.
 When catching an `InterruptedException` to react to an interruption,
-it is good practice to interrupt the current thread again to propagate the interrupted status.
+it is good practice to interrupt the current thread again to restore the interrupted status which is usually cleared before throwing an `InterruptedException`.
 
 We can add a method `shutdownNow` to our `NewThreadPerTaskExecutor` that shuts down the executor and interrupts all active worker threads.
 ```java
