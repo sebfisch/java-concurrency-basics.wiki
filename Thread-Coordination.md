@@ -34,7 +34,7 @@ Here is an example program demonstrating synchronized access to a shared list of
 The program starts two threads that each add a word to the shared list `words`.
 The `Runnable` instances executed by the threads use a synchronized block
 to aquire the intrinsic lock of the `words` list before accessing the list.
-Thise program prints `Hello, World!` or `World, Hello!` depending on which `Thread` is executed first.
+The program prints `Hello, World!` or `World, Hello!` depending on which `Thread` is executed first.
 
 
 ## Managing active Threads in the `NewThreadPerTaskExecutor`
