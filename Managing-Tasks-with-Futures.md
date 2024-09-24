@@ -92,7 +92,7 @@ They do not always behave in the same way, however.
 For example, when calling `cancel(true)` to indicate that running computations may be interrupted,
 the implementation ignores the passed flag because interruptions are not used to manage control flow in this implementation.
 
-There is not predefined method to turn a simple future into a completable one.
+There is no predefined method to turn a simple future into a completable one.
 Also, an `ExecutorService` has no method that returns a completable future.
 We will later see how we can bridge this gap.
 For now, we will use provided static factory methods to create completable futures.
