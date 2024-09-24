@@ -72,12 +72,17 @@ The `shutdown` method also signals the `taskAvailable` condition.
         try {
             isShutdown = true;
             taskAvailable.signal();
+            if (isTerminated()) {
+                terminated.signalAll();
+            }
         } finally {
             lock.unlock();
         }
     }
 ```
 Although no new task is added at this point, we still want to wake up the `worker` thread if it is `waiting` on an empty task queue.
+Additionally, we signal all threads waiting for termination if the task queue is empty.
+
 The method `getQueuedTask` throws an `InterruptedException` if `isShutdown` is true while the task queue is empty.
 ```java
     private Runnable getQueuedTask() throws InterruptedException {
