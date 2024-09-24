@@ -45,7 +45,7 @@ thereby facilitating the creation of complex asynchronous workflows.
 This part presents a more flexible approach to synchronization 
 by introducing the `Lock` and `Condition` interfaces as alternatives to intrinsic locks and synchronized blocks. 
 Using `ReentrantLock` and multiple `Condition` objects, 
-we learn to implement custom executor services that manage task queues and thread termination. 
+we learn to implement custom executor services that manage task queues and thread termination more efficiently. 
 The section demonstrates how explicit locks provide finer control over lock acquisition and release, 
 enabling the creation of multiple condition variables for different synchronization scenarios. 
 Practical examples illustrate building a `SingleThreadExecutorService` that leverages these mechanisms 
