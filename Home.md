@@ -28,7 +28,7 @@ this part covers intrinsic locking using the `synchronized` keyword to protect s
 It explains how every Java object has an intrinsic lock and demonstrates synchronized blocks through practical examples. 
 The section also explores thread interruption handling and extends custom executor implementations to manage active threads safely. 
 We will gain insights into coordinating thread actions using `wait` and `notifyAll`, 
-and implementing termination signaling without prolonged lock contention.
+implementing termination signaling.
 
 ## [Managing Tasks with Futures](https://github.com/sebfisch/java-concurrency-basics/wiki/Managing-Tasks-with-Futures)
 
@@ -45,7 +45,7 @@ thereby facilitating the creation of complex asynchronous workflows.
 This part presents a more flexible approach to synchronization 
 by introducing the `Lock` and `Condition` interfaces as alternatives to intrinsic locks and synchronized blocks. 
 Using `ReentrantLock` and multiple `Condition` objects, 
-we learn to implement custom executor services that manage task queues and thread termination more efficiently. 
+we learn to implement custom executor services that manage task queues and thread termination without prolonged lock contention.
 The section demonstrates how explicit locks provide finer control over lock acquisition and release, 
 enabling the creation of multiple condition variables for different synchronization scenarios. 
 Practical examples illustrate building a `SingleThreadExecutorService` that leverages these mechanisms 
