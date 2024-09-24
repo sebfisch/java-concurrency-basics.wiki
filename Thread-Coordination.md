@@ -270,6 +270,17 @@ We update `runTask` accordingly as follows.
 After removing itself from the list of active workers,
 the worker notifies all waiting threads if the executor is terminated.
 
+In order to support signalling threads that called `awaitTermination` before another thread calls `shutdown`,
+we update the `shutdown` method to notify all waiting threads if no active workers are present.
+```java
+    public synchronized void shutdown() {
+        isShutdown = true;
+        if (isTerminated()) {
+            notifyAll();
+        }
+    }
+```
+
 ## Managing tasks in the `SingleThreadExecutor`
 
 As another example of awaiting and signaling conditions we implement a `SingleThreadExecutor`
